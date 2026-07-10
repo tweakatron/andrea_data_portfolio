@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>~/Andrea Chen · Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0B0F1A;
+      --surface: #131A2A;
+      --surface2: #1C263C;
+      --border: #2A3650;
+      --text: #EAEEF7;
+      --text-dim: #8B9AC9;
+      --accent: #3B82F6;
+      --accent-glow: rgba(59, 130, 246, 0.3);
+      --accent-soft: #3B82F614;
+      --grid-opacity: 0.03;
+      --game-bg: #0B0F1A;
+      --game-cell: #1C263C;
+      --game-text: #EAEEF7;
+      --section-gap: 4rem;
+    }
+    body.light {
+      --bg: #F7F9FE;
+      --surface: #FFFFFF;
+      --surface2: #EEF3FD;
+      --border: #DCE3F2;
+      --text: #0E1430;
+      --text-dim: #5B6580;
+      --accent: #1653D6;
+      --accent-glow: rgba(21, 96, 240, 0.15);
+      --accent-soft: #1653D614;
+      --grid-opacity: 0.07;
+      --game-bg: #F7F9FE;
+      --game-cell: #EEF3FD;
+      --game-text: #0E1430;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      background-image: 
+        linear-gradient(rgba(59, 130, 246, var(--grid-opacity)) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59, 130, 246, var(--grid-opacity)) 1px, transparent 1px);
+      background-size: 48px 48px;
+      padding: 0;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      cursor: none !important;
+    }
+    body * {
+      cursor: none !important;
+    }
+
+    /* Custom Cursor - Detailed Crosshair */
+    .custom-cursor {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      width: 26px;
+      height: 26px;
+      transform: translate(-50%, -50%);
+      transition: width 0.1s ease, height 0.1s ease, border-color 0.1s ease;
+    }
+    .custom-cursor .cursor-ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.05);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.15);
+    }
+    .custom-cursor .cursor-dot {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.8);
+    }
+    .custom-cursor .tick {
+      position: absolute;
+      background: var(--accent);
+    }
+    .custom-cursor .tick-t { top: 0; left: 50%; transform: translateX(-50%); width: 2px; height: 5px; }
+    .custom-cursor .tick-b { bottom: 0; left: 50%; transform: translateX(-50%); width: 2px; height: 5px; }
+    .custom-cursor .tick-l { left: 0; top: 50%; transform: translateY(-50%); width: 5px; height: 2px; }
+    .custom-cursor .tick-r { right: 0; top: 50%; transform: translateY(-50%); width: 5px; height: 2px; }
+
+    .cursor-trail-container {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+    }
+    .sparkle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkleFade 0.6s ease-out forwards;
+    }
+    @keyframes sparkleFade {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0) translateY(-20px); opacity: 0; }
+    }
+
+    .lava-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.35;
+      transition: opacity 0.5s ease;
+    }
+    body.light .lava-container { opacity: 0.5; }
+    .lava-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      animation: lavaFloat 12s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    .lava-blob:nth-child(1) {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #A8D8EA 0%, #7EC8E3 60%, transparent 80%);
+      top: -10%;
+      left: -5%;
+      animation-duration: 14s;
+      animation-delay: -2s;
+    }
+    .lava-blob:nth-child(2) {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, #FFB6D9 0%, #FF8EC4 60%, transparent 80%);
+      bottom: -10%;
+      right: -5%;
+      animation-duration: 16s;
+      animation-delay: -5s;
+    }
+    .lava-blob:nth-child(3) {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #B8A9E8 0%, #9B8ADB 60%, transparent 80%);
+      top: 40%;
+      left: 50%;
+      animation-duration: 18s;
+      animation-delay: -8s;
+      transform: translateX(-50%);
+    }
+    .lava-blob:nth-child(4) {
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, #F9D6A4 0%, #F5C27B 60%, transparent 80%);
+      bottom: 20%;
+      left: 10%;
+      animation-duration: 13s;
+      animation-delay: -3s;
+    }
+    .lava-blob:nth-child(5) {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #A8D8EA 0%, #7EC8E3 60%, transparent 80%);
+      top: 10%;
+      right: 15%;
+      animation-duration: 15s;
+      animation-delay: -6s;
+    }
+    @keyframes lavaFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(60px, -80px) scale(1.1); }
+      50% { transform: translate(-40px, 60px) scale(0.9); }
+      75% { transform: translate(80px, 40px) scale(1.05); }
+      100% { transform: translate(-30px, -50px) scale(1.15); }
+    }
+
+    .content { position: relative; z-index: 1; padding: 0 1rem 1rem; }
+    a { color: var(--accent); text-decoration: none; }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 1.2rem;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .orbit { font-family: 'Orbitron', sans-serif; letter-spacing: 0.02em; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0;
+      transition: background 0.3s ease, border-color 0.3s ease;
+      margin: 0;
+    }
+    nav .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav .logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    nav .logo span { color: var(--text-dim); font-weight: 400; }
+    nav ul {
+      display: flex;
+      gap: 1.2rem;
+      list-style: none;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      font-weight: 500;
+      transition: 0.2s;
+      position: relative;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent);
+      transition: 0.25s;
+    }
+    nav a:hover { color: var(--text); }
+    nav a:hover::after { width: 100%; }
+    nav .nav-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    nav .nav-btn:hover { background: var(--accent); color: #fff; }
+
+    .theme-toggle {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 0.15rem 0.4rem;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--text-dim);
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--text); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 2.5rem;
+      align-items: center;
+      padding: 2.5rem 0 3.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: var(--section-gap);
+      transition: border-color 0.3s ease;
+    }
+    @media (max-width: 700px) { 
+      .hero { grid-template-columns: 1fr; gap: 1.8rem; }
+      .terminal-box { max-width: 100%; margin: 0 auto; }
+    }
+
+    /* Ghost slot behind terminal */
+    .terminal-slot-bg {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+      transition: border-color 0.3s ease;
+    }
+    body.light .terminal-slot-bg { border-color: #B0C4DE; }
+
+    .terminal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      will-change: transform;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      z-index: 1;
+    }
+    .terminal-box.dragging {
+      cursor: grabbing;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      z-index: 60;
+    }
+    .terminal-box.pop-anim {
+      animation: popSnap 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popSnap {
+      0% { transform: scale(1); opacity: 1; }
+      30% { transform: scale(1.08); opacity: 1; }
+      60% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    body.light .terminal-box { box-shadow: 0 8px 30px rgba(21,96,240,0.08); }
+    body.light .terminal-box.dragging { box-shadow: 0 16px 50px rgba(21,96,240,0.18); }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s ease, border-color 0.3s ease;
+      cursor: grab;
+      flex-wrap: wrap;
+    }
+    .terminal-header:active { cursor: grabbing; }
+    .terminal-header .term-btns {
+      display: flex;
+      gap: 0.4rem;
+      margin-left: auto;
+    }
+    .terminal-header .term-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .terminal-header .term-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #FF5F57; }
+    .dot.y { background: #FEBC2E; }
+    .dot.g { background: #28C840; }
+
+    .terminal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .term-tab {
+      padding: 0.2rem 0.8rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-dim);
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .term-tab:hover, .term-tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .term-tab-icon { margin-right: 0.3rem; }
+
+    /* Resize Handle */
+    .resize-handle {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 15px;
+      height: 15px;
+      cursor: nw-resize;
+      background: linear-gradient(135deg, transparent 50%, var(--accent) 50%);
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 10;
+    }
+    .terminal-box.resizable .resize-handle { opacity: 0.5; }
+    .terminal-box.resizable .resize-handle:hover { opacity: 1; }
+
+    .terminal-body {
+      padding: 1.2rem 1.2rem;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      flex: 1;
+    }
+    .terminal-body .line { margin-bottom: 0.3rem; }
+    .terminal-body .prompt { color: var(--accent); }
+    .terminal-body .val { color: var(--text); }
+    .terminal-body .term-link {
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .terminal-body .term-link:hover { opacity: 0.7; }
+    .cursor {
+      display: inline-block;
+      width: 8px; height: 1.1em;
+      background: var(--accent);
+      animation: blink 1s step-end infinite;
+      vertical-align: text-bottom;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero-text h1 {
+      font-size: clamp(2.6rem, 6vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 0.6rem;
+    }
+    .hero-text .glitch { color: var(--accent); position: relative; display: inline-block; }
+    .hero-text .tagline {
+      font-size: 1rem;
+      color: var(--text-dim);
+      margin: 1rem 0 1.8rem;
+      max-width: 32rem;
+    }
+    .btn-group {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      padding: 0.6rem 1.4rem;
+      border: 1.5px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      letter-spacing: 0.03em;
+      transition: 0.2s;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .btn-ghost {
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); background: transparent; box-shadow: none; }
+
+    .spark-wrap {
+      margin-top: 2.8rem;
+      padding: 0.8rem 0 0.2rem;
+      border-top: 1px solid var(--border);
+      transition: border-color 0.3s ease;
+    }
+    .spark-wrap svg { width: 100%; height: 50px; display: block; }
+    .spark-path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      transition: stroke-dashoffset 1.8s ease, stroke 0.3s ease;
+    }
+    .spark-wrap.in-view .spark-path { stroke-dashoffset: 0; }
+    .spark-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      text-align: right;
+      margin-top: 0.3rem;
+      letter-spacing: 0.04em;
+    }
+
+    section {
+      padding: var(--section-gap) 0;
+      border-bottom: 1px solid var(--border);
+      transition: border-color 0.3s ease;
+    }
+    section:last-of-type { border-bottom: none; }
+    #about { padding-top: 0; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+      margin-bottom: 2.2rem;
+    }
+    .section-head .num {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+    .section-head h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .section-head .line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+      transition: background 0.3s ease;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.in-view { opacity: 1; transform: translateY(0); }
+
+    .about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2.5rem; align-items: start; }
+    @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-text { color: var(--text-dim); font-size: 0.95rem; max-width: 36rem; }
+    .about-text .kw { color: var(--accent); }
+    .id-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.5rem 1.5rem 1.2rem;
+      border-radius: 12px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    .photo-slot {
+      aspect-ratio: 1/1;
+      background: var(--surface2);
+      border: 2px dashed var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-align: center;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+      transition: background 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+    }
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* fills the circle without stretching */
+      border-radius: 50%; /* extra safety in case overflow isn't enough */
+      margin: -1.4rem; /* cancels out the parent's padding so the image fills edge-to-edge */
+    }
+    .id-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      padding: 0.3rem 0;
+      border-bottom: 1px dashed var(--border);
+      color: var(--text-dim);
+      transition: border-color 0.3s ease;
+    }
+    .id-row span:last-child { color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+
+    .skills-groups {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.8rem;
+    }
+    @media (max-width: 640px) { .skills-groups { grid-template-columns: 1fr; } }
+    .skill-group h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      margin-bottom: 1.2rem;
+      font-weight: 600;
+    }
+    .skill-row { margin-bottom: 1rem; }
+    .skill-row-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.2rem;
+    }
+    .skill-row-label .lvl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+    }
+    .bar-track {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: background 0.3s ease;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      width: 0%;
+      transition: width 1.2s ease, background 0.3s ease;
+    }
+    .skill-group.in-view .bar-fill { width: var(--fill); }
+
+    .exp-item {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 1.8rem;
+      padding: 1.6rem 0;
+      border-top: 1px solid var(--border);
+      transition: border-color 0.3s ease;
+    }
+    .exp-item:first-of-type { border-top: none; padding-top: 0; }
+    @media (max-width: 640px) { .exp-item { grid-template-columns: 1fr; gap: 0.2rem; } }
+    .exp-dates {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+    .exp-body h3 { font-size: 1.1rem; font-weight: 600; }
+    .exp-body .role-co { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 0.5rem; }
+    .exp-body ul { padding-left: 1.2rem; font-size: 0.9rem; color: var(--text-dim); }
+    .exp-body li { margin-bottom: 0.3rem; }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 1.2rem;
+    }
+    @media (max-width: 640px) { .project-grid { grid-template-columns: 1fr; } }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.2rem;
+      transition: background 0.3s ease, border-color 0.3s ease, transform 0.25s;
+    }
+    .project-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(59,130,246,0.12);
+    }
+    body.light .project-card:hover { box-shadow: 0 8px 25px rgba(21,96,240,0.1); }
+    .project-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .project-card p { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 1rem; }
+    .project-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tool-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .edu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 1rem 0;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      transition: border-color 0.3s ease;
+    }
+    .edu-item:first-of-type { border-top: none; padding-top: 0; }
+    .edu-item h3 { font-size: 1rem; font-weight: 600; }
+    .edu-item .deg { font-size: 0.85rem; color: var(--text-dim); }
+    .edu-item .date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+    .cert-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.2rem;
+    }
+    .cert-pill {
+      font-size: 0.75rem;
+      padding: 0.3rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-dim);
+      background: var(--surface);
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* LET'S TALK SECTION */
+    #contact-section {
+      border-bottom: 1px solid var(--border);
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 640px) { .contact-grid { grid-template-columns: 1fr; } }
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .contact-info .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+    .contact-info .contact-item .icon {
+      font-size: 1.2rem;
+      min-width: 1.8rem;
+    }
+    .contact-info .contact-item a { color: var(--accent); }
+    .contact-info .contact-item a:hover { text-decoration: underline; }
+    .contact-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+    .contact-buttons .btn {
+      padding: 0.4rem 1rem;
+      font-size: 0.75rem;
+    }
+    .contact-blurb {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      max-width: 400px;
+    }
+    .contact-blurb .highlight { color: var(--accent); font-weight: 500; }
+
+    /* GUESTBOOK POPUP */
+    .guestbook-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: fadeInOverlay 0.3s ease;
+    }
+    .guestbook-overlay.open { display: flex; }
+    @keyframes fadeInOverlay {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    .guestbook-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      max-width: 560px;
+      width: 100%;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+      transition: background 0.3s ease, border-color 0.3s ease;
+      animation: modalPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes modalPop {
+      0% { transform: scale(0.9) translateY(20px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .guestbook-modal .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .guestbook-modal .modal-header h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+    .guestbook-modal .modal-header h3 span { color: var(--accent); }
+    .guestbook-modal .modal-header .sub {
+      color: var(--text-dim);
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      margin-left: 0.5rem;
+    }
+    .guestbook-close {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0 0.3rem;
+      transition: 0.2s;
+      line-height: 1;
+    }
+    .guestbook-close:hover { color: var(--text); transform: rotate(90deg); }
+    .guestbook-iframe-wrapper {
+      flex: 1;
+      min-height: 400px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+    .guestbook-iframe-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+      border: none;
+      background: transparent;
+    }
+    .guestbook-modal .modal-footer {
+      margin-top: 0.6rem;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.6rem;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.04em;
+      opacity: 0.6;
+    }
+
+    /* PLAYGROUND */
+    #playground {
+      border-bottom: 1px solid var(--border);
+    }
+    .playground-layout {
+      display: flex;
+      gap: 1.5rem;
+      min-height: 520px;
+    }
+    .game-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      min-width: 110px;
+      flex-shrink: 0;
+    }
+    .game-tab {
+      padding: 0.6rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      font-weight: 500;
+    }
+    .game-tab:hover { border-color: var(--accent); color: var(--text); }
+    .game-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .game-container {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      overflow: auto;
+      min-height: 400px;
+      position: relative;
+      transition: background 0.3s ease, border-color 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .game-container .game-wrapper {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .game-container .game-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-align: center;
+      margin-top: 0.8rem;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 700px) {
+      .playground-layout { flex-direction: column; }
+      .game-tabs { flex-direction: row; flex-wrap: wrap; min-width: unset; }
+      .game-tab { flex: 1; min-width: 70px; text-align: center; font-size: 0.7rem; padding: 0.4rem 0.6rem; }
+      .guestbook-modal { padding: 1rem; max-width: 100%; margin: 0.5rem; }
+      .guestbook-iframe-wrapper { min-height: 350px; }
+      .guestbook-iframe-wrapper iframe { min-height: 350px; }
+    }
+
+    footer {
+      padding: 3rem 0 1.5rem;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      margin-top: var(--section-gap);
+      transition: border-color 0.3s ease;
+    }
+    footer .links {
+      display: flex;
+      justify-content: center;
+      gap: 1.8rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+    footer .links a { color: var(--text-dim); font-size: 0.85rem; transition: 0.2s; }
+    footer .links a:hover { color: var(--accent); }
+    footer .closing { font-size: 0.8rem; color: var(--text-dim); }
+
+    .cute-button-wrap {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .cute-button, .guestbook-btn {
+      pointer-events: auto;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 40px;
+      padding: 10px 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 20px rgba(59,130,246,0.25);
+      animation: peepIn 0.8s ease-out 2s both;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(4px);
+      background: rgba(19, 26, 42, 0.85);
+    }
+    .guestbook-btn {
+      border-color: #FF6B9D;
+      color: #FF6B9D;
+      box-shadow: 0 4px 20px rgba(255, 107, 157, 0.25);
+      animation-delay: 2.8s;
+    }
+    .guestbook-btn:hover {
+      transform: scale(1.08) translateY(-3px);
+      box-shadow: 0 8px 30px rgba(255, 107, 157, 0.4);
+      background: rgba(255, 107, 157, 0.15);
+    }
+    body.light .cute-button, body.light .guestbook-btn {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 20px rgba(21,96,240,0.15);
+    }
+    body.light .guestbook-btn { box-shadow: 0 4px 20px rgba(255, 107, 157, 0.2); }
+    .cute-button:hover {
+      transform: scale(1.08) translateY(-3px);
+      box-shadow: 0 8px 30px rgba(59,130,246,0.4);
+    }
+    .cute-button .heart {
+      display: inline-block;
+      animation: pulseHeart 1.2s ease-in-out infinite;
+    }
+    @keyframes pulseHeart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); color: #FF6B9D; }
+    }
+    @keyframes peepIn {
+      0% { transform: translateY(80px) scale(0.8); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    #confetti-canvas.active { opacity: 1; }
+
+    /* Game styles */
+    .game-grid {
+      display: grid;
+      gap: 4px;
+      background: var(--border);
+      padding: 4px;
+      border-radius: 6px;
+      margin: 0 auto;
+      width: fit-content;
+    }
+    .game-cell {
+      background: var(--game-cell);
+      color: var(--game-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+    }
+    .game-cell.empty { background: transparent; }
+    .game-cell.highlight { background: var(--accent-soft); border: 1px solid var(--accent); }
+    .game-btn {
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+    }
+    .game-btn:hover { background: var(--accent); color: #fff; }
+    .game-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--accent);
+      margin: 0.5rem 0;
+    }
+    .game-overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      z-index: 10;
+      cursor: pointer;
+    }
+    .game-overlay .big-text {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .game-overlay .sub-text {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Dino Game specific */
+    .dino-canvas-wrapper {
+      background: var(--game-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .dino-canvas-wrapper canvas {
+      display: block;
+      width: 100%;
+      max-width: 600px;
+      height: auto;
+      background: var(--game-bg);
+    }
+    .dino-controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dino-controls .game-btn {
+      margin-top: 0;
+    }
+
+    @media (max-width: 640px) { 
+      .cute-button, .guestbook-btn { font-size: 0.7rem; padding: 8px 14px; }
+      nav ul { gap: 0.6rem; }
+      nav a { font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="lava-container"><div class="lava-blob"></div><div class="lava-blob"></div><div class="lava-blob"></div><div class="lava-blob"></div><div class="lava-blob"></div></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Custom Cursor Elements -->
+<div class="custom-cursor" id="customCursor">
+  <div class="cursor-ring"></div>
+  <div class="cursor-dot"></div>
+  <div class="tick tick-t"></div>
+  <div class="tick tick-b"></div>
+  <div class="tick tick-l"></div>
+  <div class="tick tick-r"></div>
+</div>
+<div class="cursor-trail-container" id="cursorTrailContainer"></div>
+
+<!-- GUESTBOOK POPUP -->
+<div class="guestbook-overlay" id="guestbookOverlay">
+  <div class="guestbook-modal">
+    <div class="modal-header">
+      <div>
+        <h3>💬 <span>guestbook</span></h3>
+        <span class="sub">// leave a message</span>
+      </div>
+      <button class="guestbook-close" id="guestbookClose">✕</button>
+    </div>
+    <div class="guestbook-iframe-wrapper">
+      <iframe src="https://www3.cbox.ws/box/?boxid=3555402&boxtag=E23TvK" 
+              allow="autoplay" 
+              loading="lazy"
+              title="Guestbook">
+      </iframe>
+    </div>
+    <div class="modal-footer">✦ messages are public · be kind ✦</div>
+  </div>
+</div>
+
+<div class="cute-button-wrap">
+  <button class="cute-button" id="cuteButton"><span class="heart">❤️</span> confetti!</button>
+  <button class="guestbook-btn" id="guestbookBtn">💬 guestbook</button>
+</div>
+
+<div class="content">
+<nav>
+  <div class="wrap">
+    <div class="logo mono">~/<span>andrea</span></div>
+    <ul>
+      <li><a href="#about">about</a></li>
+      <li><a href="#skills">skills</a></li>
+      <li><a href="#experience">experience</a></li>
+      <li><a href="#projects">projects</a></li>
+      <li><a href="#education">edu</a></li>
+      <li><a href="#contact-section">contact</a></li>
+      <li><a href="#playground">play</a></li>
+      <li><button class="nav-btn" id="navGuestbookBtn">💬</button></li>
+      <li><button class="theme-toggle" id="themeToggle"><span id="themeIcon">☀️</span></button></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div class="terminal-slot-bg"></div>
+  <div class="terminal-box" id="terminalBox">
+    <div class="terminal-header" id="terminalHeader">
+      <div class="dot r" id="closeBtn"></div>
+      <div class="dot y"></div>
+      <div class="dot g" id="resizeBtn"></div>
+      <span style="font-size:0.7rem;color:var(--text-dim);">me_data: ~ click and drag me around!</span>
+      <div class="term-btns">
+        <button class="term-btn" id="termGuestbookBtn">💬</button>
+        <button class="term-btn" onclick="document.getElementById('cuteButton').click()">🎉</button>
+        <button class="term-btn" onclick="window.location.href='#contact-section'">✉</button>
+      </div>
+    </div>
+    <!-- New Tabs -->
+    <div class="terminal-tabs">
+      <button class="term-tab active" data-term="about"><span class="term-tab-icon">ℹ️</span> hihiheyhi.md</button>
+      <!--<button class="term-tab" data-term="lorem1"><span class="term-tab-icon">📄</span> lorem1</button>
+      <button class="term-tab" data-term="lorem2"><span class="term-tab-icon">📄</span> lorem2</button>
+      <button class="term-tab" data-term="lorem3"><span class="term-tab-icon">📄</span> lorem3</button> -->
+    </div>
+    <div class="terminal-body" id="terminalBody">
+      <div class="line"><span class="prompt" style="font-weight: bold;">＼(≧▽≦)／</span> <span class="val" style="font-weight: bold;">Greetings!</span></div>
+      <div class="line" style="padding-left: 0px;">Andrea Chen · data analytics student</div>
+      <div class="line"><span class="prompt">★</span> <span class="val">Status:</span></div>
+      <div class="line" style="padding-left: 0px;">open to internships · building with data · experimenting with machine learning</div>
+      <div class="line"><span class="prompt">★</span> <span class="val">Contact:</span></div>
+      <div class="line">📧 <span class="term-link" onclick="window.location.href='mailto:27ndrea@gmail.com'">27ndrea@gmail.com</span></div>
+      <div class="line">🔗 <span class="term-link" onclick="window.open('https://www.linkedin.com/in/andrea-chen-b4118921a/','_blank')">LinkedIn</span> · <span class="term-link" onclick="window.open('https://github.com/tweakatron','_blank')">GitHub</span></div>
+      <div class="line"><span class="prompt">★</span> <span class="val"></span><span class="cursor"></span></div>
+    </div>
+    <div class="resize-handle" id="resizeHandle"></div>
+  </div>
+  <div class="hero-text">
+    <h1><span class="glitch" style="color:var(--accent);">Andrea Chen</span></h1>
+    <p class="tagline">Data Analytics Student · SQL · Python · Tableau</p>
+    <div class="btn-group">
+      <a href="#contact-section" class="btn">contact_me()</a>
+      <a href="#projects" class="btn btn-ghost">view_projects()</a>
+    </div>
+    <div class="spark-wrap" id="spark-wrap">
+      <svg viewBox="0 0 600 50" preserveAspectRatio="none">
+        <path class="spark-path" d="M0,38 C40,38 60,8 100,22 C140,36 180,42 220,28 C260,14 300,6 340,20 C380,34 420,40 460,26 C500,12 540,4 600,16"/>
+      </svg>
+      <div class="spark-caption">// always learning · always creating</div>
+    </div>
+  </div>
+</header>
+
+<section id="about" class="wrap">
+  <div class="section-head fade-in"><span class="num">01</span><h2>About</h2><div class="line"></div></div>
+  <div class="about-grid">
+    <p class="about-text fade-in"><span class="kw">Data analytics student</span> with a focus on turning messy data into clear stories. Experienced in SQL, Python, and Tableau — currently exploring how dashboards can drive better decisions. <span class="kw">Aiming for</span> an analytics internship where I can contribute to real-world projects.</p>
+    <div class="id-card fade-in"><div class="photo-slot"><img src="https://media.discordapp.net/attachments/742418118340509696/1511866269962469526/IMG_20260531_184156_227.webp?ex=6a52216f&is=6a50cfef&hm=4ad2e1f5a583328568bb78f457d0e75cfe942965e276a29fe045e1b976b700b1&=&format=webp&width=1116&height=1116" alt="PFP" class="photo-img"></div><div class="id-row"><span>ID</span><span>0xA1B2C3 </span></div><div class="id-row"><span>LOCATION</span><span>New York</span></div><div class="id-row"><span>STATUS</span><span>active</span></div></div>
+    <div style="height:0.2rem;"></div>
+  </div>
+</section>
+
+<div style="height:3rem;"></div>
+
+<section id="skills" class="wrap alt">
+  <div class="section-head fade-in"><span class="num">02</span><h2>Skills</h2><div class="line"></div></div>
+  <div class="skills-groups">
+    <div class="skill-group fade-in"><h3>Languages &amp; Tools</h3>
+      <div class="skill-row"><div class="skill-row-label"><span>SQL</span><span class="lvl">intermediate</span></div><div class="bar-track"><div class="bar-fill" style="--fill:67%"></div></div></div>
+      <div class="skill-row"><div class="skill-row-label"><span>Python</span><span class="lvl">intermediate</span></div><div class="bar-track"><div class="bar-fill" style="--fill:78%"></div></div></div>
+      <div class="skill-row"><div class="skill-row-label"><span>Excel</span><span class="lvl">advanced</span></div><div class="bar-track"><div class="bar-fill" style="--fill:88%"></div></div></div>
+    </div>
+    <div class="skill-group fade-in"><h3>Analytics &amp; BI</h3>
+      <div class="skill-row"><div class="skill-row-label"><span>Tableau</span><span class="lvl">intermediate</span></div><div class="bar-track"><div class="bar-fill" style="--fill:72%"></div></div></div>
+      <div class="skill-row"><div class="skill-row-label"><span>Power BI</span><span class="lvl">beginner</span></div><div class="bar-track"><div class="bar-fill" style="--fill:48%"></div></div></div>
+      <div class="skill-row"><div class="skill-row-label"><span>R / stats</span><span class="lvl">beginner</span></div><div class="bar-track"><div class="bar-fill" style="--fill:40%"></div></div></div>
+      <div style="height:1rem;"></div>
+    </div>
+  </div>
+</section>
+
+<div style="height:3rem;"></div>
+
+<section id="experience" class="wrap">
+  <div class="section-head fade-in"><span class="num">03</span><h2>Experience</h2><div class="line"></div></div>
+  <div class="exp-item fade-in"><div class="exp-dates">Jun 2026 – Present</div><div class="exp-body"><h3>Data Analytics Intern</h3><div class="role-co">NYC Tech Talent Pipeline Residency</div><ul><li>Analyzed sales and stock trends for companies such as NVIDIA and Netflix using SQL, Python, Excel & Tableau, building dashboards to present insights to stakeholders.</li><li>Collaborated on team projects, presented findings, and engaged with industry professionals through networking events.</li><li>Applied ML & agentic AI to forecast trends and automate workflows.</li></ul></div></div>
+  <div class="exp-item fade-in"><div class="exp-dates">Nov 2022 – Jun 2023</div><div class="exp-body"><h3>Youth Analyst</h3><div class="role-co">Common Sense Media</div><ul><li>Advised senior leadership on youth-technology dynamics to support informed decision-making. <li>Collaborated with teams to develop analytics presentations that enhanced data-driven strategies and guided organizational initiatives.</li>
+
+</li></ul></div></div>
+</section>
+
+<div style="height:3rem;"></div>
+
+<section id="projects" class="wrap alt">
+  <div class="section-head fade-in"><span class="num">04</span><h2>Projects</h2><div class="line"></div></div>
+  <div class="project-grid">
+    <div class="project-card fade-in"><h3>NVIDIA Sales Performance Dashboard</h3><p>Interactive Tableau dashboard tracking regional sales, with filters for product line and time period.</p><div class="project-tools"><span class="tool-tag">Tableau</span><span class="tool-tag">SQL</span></div></div>
+    <div class="project-card fade-in"><h3>Shop Database Tracker</h3><p>Built a Microsoft Access database from scratch, extracting data from CSV and loads into an accessible customer tracking program.</p><div class="project-tools"><span class="tool-tag">Microsoft Access</span><span class="tool-tag">PostgreSQL</span></div></div>
+    <div style="height:1rem;"></div>
+  </div>
+</section>
+
+<div style="height:3rem;"></div>
+
+<section id="education" class="wrap">
+  <div class="section-head fade-in"><span class="num">05</span><h2>Education &amp; Certifications</h2><div class="line"></div></div>
+  <div class="edu-item fade-in"><div><h3>Baruch College</h3><div class="deg">BBA in Computer Information Systems: Data Analytics · GPA 3.6</div></div><div class="date">Expected May 2027</div></div>
+  <div class="cert-list fade-in"><span class="cert-pill">Google Data Analytics (in progress)</span><span class="cert-pill">Tableau Desktop Specialist</span></div>
+  <div style="height:1rem;"></div>
+</section>
+
+<div style="height:3rem;"></div>
+
+<!-- LET'S TALK -->
+<section id="contact-section" class="wrap">
+  <div class="section-head fade-in"><span class="num">06</span><h2>Let's Talk</h2><div class="line"></div></div>
+  <div class="contact-grid fade-in">
+    <div>
+      <div class="contact-blurb">
+        Open to connecting and contributing to meaningful work in <span class="highlight">data, analytics, and machine learning</span>.
+      </div>
+      <div class="contact-info" style="margin-top:1.2rem;">
+        <div class="contact-item"><span class="icon">📧</span> <a href="mailto:27ndrea@gmail.com">27ndrea@gmail.com</a></div>
+        <div class="contact-item"><span class="icon">📱</span> <span>+1 (929) 243-5012</span></div>
+        <div class="contact-item"><span class="icon">🔗</span> <a href="https://www.linkedin.com/in/andrea-chen-b4118921a/">LinkedIn</a> · <a href="https://github.com/tweakatron">GitHub</a> </div>
+      </div>
+      <div class="contact-buttons">
+        <a href="https://drive.google.com/uc?export=download&id=1pVUtU9QPjDhbfKgSustxpSldlXIo-2OI" download class="btn" style="padding:0.5rem 1.2rem;font-size:0.75rem;">📄 Download Resume</a>
+        <a href="mailto:27ndrea@gmail.com" class="btn btn-ghost" style="padding:0.5rem 1.2rem;font-size:0.75rem;">✉ Email Me</a>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.8rem;justify-content:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;transition:background 0.3s ease,border-color 0.3s ease;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--accent);">// DATA ANALYST · NEW YORK</div>
+      <div style="color:var(--text-dim);font-size:0.9rem;">📍 Based in NYC · open to remote</div>
+      <div style="color:var(--text-dim);font-size:0.9rem;">⏰ Available for internships &amp; collabs</div>
+      <div style="margin-top:0.5rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <span style="background:var(--accent-soft);color:var(--accent);padding:0.2rem 0.6rem;border-radius:4px;font-size:0.7rem;font-family:'JetBrains Mono',monospace;">#data</span>
+        <span style="background:var(--accent-soft);color:var(--accent);padding:0.2rem 0.6rem;border-radius:4px;font-size:0.7rem;font-family:'JetBrains Mono',monospace;">#analytics</span>
+        <span style="background:var(--accent-soft);color:var(--accent);padding:0.2rem 0.6rem;border-radius:4px;font-size:0.7rem;font-family:'JetBrains Mono',monospace;">#ml</span>
+      </div>
+    </div>
+    <div style="height:1rem;"></div>
+  </div>
+</section>
+
+<div style="height:3rem;"></div>
+
+<!-- PLAYGROUND -->
+<section id="playground" class="wrap">
+  <div class="section-head fade-in"><span class="num">07</span><h2>Playground</h2><div class="line"></div></div>
+  <div class="playground-layout fade-in">
+    <div class="game-tabs" id="gameTabs">
+      <button class="game-tab active" data-game="snake">🐍 Snake</button>
+      <button class="game-tab" data-game="dino">🦕 Dino</button>
+      <button class="game-tab" data-game="connect4">🟡 Connect 4</button>
+      <button class="game-tab" data-game="minesweeper">💣 Minesweeper</button>
+      <button class="game-tab" data-game="sudoku">🧩 Sudoku</button>
+      <button class="game-tab" data-game="wordguess">📝 Word</button>
+      <button class="game-tab" data-game="tictac">❌ Tic-Tac</button>
+      <button class="game-tab" data-game="memory">🧠 Memory</button>
+    </div>
+    <div class="game-container" id="gameContainer" style="position:relative;">
+      <div id="gameContent"></div>
+    </div>
+  </div>
+  <div style="height:3rem;"></div>
+
+</section>
+
+<footer id="contact" class="wrap">
+  <div style="height:1.5rem;"></div>
+
+  <div class="links fade-in">
+    <a href="mailto:27ndrea@gmail.com">27ndrea@gmail.com</a>
+    <a href="https://www.linkedin.com/in/andrea-chen-b4118921a/">LinkedIn</a>
+    <a href="https://github.com/tweakatron">GitHub</a>
+    <a href="https://drive.google.com/uc?export=download&id=1pVUtU9QPjDhbfKgSustxpSldlXIo-2OI">📄 Resume</a>
+  </div>
+  <p class="closing fade-in">© 2026 Andrea Chen · Data Analyst · New York</p>
+</footer>
+</div>
+
+<script>
+// --- Observer, Theme, Draggable Terminal ---
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('in-view'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-in, .spark-wrap, .skill-group').forEach(el => observer.observe(el));
+
+const toggleBtn = document.getElementById('themeToggle');
+const icon = document.getElementById('themeIcon');
+const body = document.body;
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') { body.classList.add('light'); icon.textContent = '🌙'; } else { icon.textContent = '☀️'; }
+toggleBtn.addEventListener('click', () => {
+  body.classList.toggle('light');
+  const isLight = body.classList.contains('light');
+  icon.textContent = isLight ? '🌙' : '☀️';
+  localStorage.setItem('theme', isLight ? 'light' : 'dark');
+});
+
+// Draggable terminal
+const terminal = document.getElementById('terminalBox');
+const header = document.getElementById('terminalHeader');
+let isDragging = false, startX, startY, origX = 0, origY = 0, offsetX, offsetY, resetTimeout = null, isResetting = false;
+let isResizable = false;
+
+function getOriginalPos() { if (origX === 0 && origY === 0) { const rect = terminal.getBoundingClientRect(); origX = rect.left; origY = rect.top; } }
+function startDrag(e) {
+  if (isResetting) return;
+  e.preventDefault();
+  const touch = e.touches ? e.touches[0] : e;
+  const rect = terminal.getBoundingClientRect();
+  startX = touch.clientX; startY = touch.clientY;
+  offsetX = startX - rect.left; offsetY = startY - rect.top;
+  isDragging = true;
+  terminal.classList.add('dragging');
+  terminal.style.position = 'fixed';
+  terminal.style.left = rect.left + 'px';
+  terminal.style.top = rect.top + 'px';
+  terminal.style.width = rect.width + 'px';
+  terminal.style.zIndex = 60;
+  terminal.style.margin = '0';
+  getOriginalPos();
+  clearTimeout(resetTimeout);
+  document.addEventListener('mousemove', onDrag);
+  document.addEventListener('mouseup', endDrag);
+  document.addEventListener('touchmove', onDrag, { passive: false });
+  document.addEventListener('touchend', endDrag);
+}
+function onDrag(e) {
+  if (!isDragging) return;
+  e.preventDefault();
+  const touch = e.touches ? e.touches[0] : e;
+  terminal.style.left = (touch.clientX - offsetX) + 'px';
+  terminal.style.top = (touch.clientY - offsetY) + 'px';
+  clearTimeout(resetTimeout);
+  resetTimeout = setTimeout(() => snapBack(), 50000);
+}
+function endDrag() {
+  if (!isDragging) return;
+  isDragging = false;
+  terminal.classList.remove('dragging');
+  document.removeEventListener('mousemove', onDrag);
+  document.removeEventListener('mouseup', endDrag);
+  document.removeEventListener('touchmove', onDrag);
+  document.removeEventListener('touchend', endDrag);
+  if (!resetTimeout) resetTimeout = setTimeout(() => snapBack(), 50000);
+}
+function snapBack() {
+  if (isResetting) return;
+  isResetting = true;
+  clearTimeout(resetTimeout); resetTimeout = null;
+  const hero = document.querySelector('.hero');
+  const heroRect = hero.getBoundingClientRect();
+  const targetX = heroRect.left + 20;
+  const targetY = heroRect.top + 20;
+  terminal.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+  terminal.style.left = targetX + 'px';
+  terminal.style.top = targetY + 'px';
+  terminal.classList.add('pop-anim');
+  setTimeout(() => {
+    terminal.classList.remove('pop-anim');
+    terminal.style.position = ''; terminal.style.left = ''; terminal.style.top = '';
+    terminal.style.width = ''; terminal.style.zIndex = ''; terminal.style.margin = '';
+    terminal.style.transition = '';
+    isResetting = false;
+    origX = 0; origY = 0;
+    resetTimeout = setTimeout(() => snapBack(), 50000);
+  }, 600);
+}
+
+header.addEventListener('mousedown', startDrag);
+header.addEventListener('touchstart', startDrag, { passive: false });
+setTimeout(() => { resetTimeout = setTimeout(() => snapBack(), 50000); }, 3000);
+
+// Traffic Light: Red (Close/Snap Back)
+document.getElementById('closeBtn').addEventListener('click', snapBack);
+
+// Traffic Light: Green (Resize)
+document.getElementById('resizeBtn').addEventListener('click', () => {
+  isResizable = !isResizable;
+  terminal.classList.toggle('resizable', isResizable);
+  document.getElementById('resizeHandle').style.display = isResizable ? 'block' : 'none';
+  terminal.style.resize = isResizable ? 'both' : 'none';
+  terminal.style.overflow = 'auto';
+});
+
+// Resize Logic
+const resizeHandle = document.getElementById('resizeHandle');
+let isResizing = false;
+resizeHandle.addEventListener('mousedown', (e) => {
+  e.stopPropagation();
+  isResizing = true;
+  document.addEventListener('mousemove', onResize);
+  document.addEventListener('mouseup', stopResize);
+});
+function onResize(e) {
+  if (!isResizing) return;
+  const rect = terminal.getBoundingClientRect();
+  const newWidth = Math.max(300, e.clientX - rect.left);
+  const newHeight = Math.max(200, e.clientY - rect.top);
+  terminal.style.width = newWidth + 'px';
+  terminal.style.height = newHeight + 'px';
+}
+function stopResize() {
+  isResizing = false;
+  document.removeEventListener('mousemove', onResize);
+  document.removeEventListener('mouseup', stopResize);
+}
+
+// Terminal Tabs
+const termTabs = document.querySelectorAll('.term-tab');
+const termBody = document.getElementById('terminalBody');
+
+termTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    termTabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    
+    const tabKey = tab.dataset.term;
+    let content = '';
+    
+    switch(tabKey) {
+      case 'about':
+        content = `<div class="line"><span class="prompt" style="font-weight: bold;">＼(≧▽≦)／</span> <span class="val" style="font-weight: bold;">Greetings!</span></div>
+                    <div class="line" style="padding-left: 0px;">Andrea Chen · data analytics student</div>
+                    <div class="line"><span class="prompt">★</span> <span class="val">Status:</span></div>
+                    <div class="line style="padding-left: 20px;">open to internships · building with data</div>
+                    <div class="line"><span class="prompt">★</span> <span class="val">Contact:</span></div>
+                    <div class="line">📧 <span class="term-link" onclick="window.location.href='mailto:27ndrea@gmail.com'">27ndrea@gmail.com</span></div>
+                    <div class="line">🔗 <span class="term-link" onclick="window.open('https://www.linkedin.com/in/andrea-chen-b4118921a/','_blank')">LinkedIn</span> · <span class="term-link" onclick="window.open('https://github.com/tweakatron','_blank')">GitHub</span></div>
+                    <div class="line"><span class="prompt">$</span> <span class="val"></span><span class="cursor"></span></div>`;
+        break;
+      case 'lorem1':
+      case 'lorem2':
+      case 'lorem3':
+      default:
+        content = `<div style="padding: 10px; color: var(--text-dim);">
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; margin-bottom: 10px;">// Placeholder content for ${tabKey}</div>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                   </div>`;
+        break;
+    }
+    
+    termBody.innerHTML = content;
+  });
+});
+
+// ===== GUESTBOOK POPUP =====
+const guestbookOverlay = document.getElementById('guestbookOverlay');
+const guestbookBtn = document.getElementById('guestbookBtn');
+const guestbookClose = document.getElementById('guestbookClose');
+const navGuestbookBtn = document.getElementById('navGuestbookBtn');
+const termGuestbookBtn = document.getElementById('termGuestbookBtn');
+
+function openGuestbook() {
+  guestbookOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeGuestbook() {
+  guestbookOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+guestbookBtn.addEventListener('click', openGuestbook);
+navGuestbookBtn.addEventListener('click', openGuestbook);
+termGuestbookBtn.addEventListener('click', openGuestbook);
+guestbookClose.addEventListener('click', closeGuestbook);
+guestbookOverlay.addEventListener('click', (e) => {
+  if (e.target === guestbookOverlay) closeGuestbook();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && guestbookOverlay.classList.contains('open')) closeGuestbook();
+});
+
+// ===== GAME ENGINE =====
+const gameContainer = document.getElementById('gameContent');
+let currentGame = 'snake';
+let gameIntervals = [];
+
+// --- SNAKE ---
+function initSnake() {
+  const size = 20;
+  let snake = [{x: 10, y: 10}];
+  let dir = {x: 1, y: 0};
+  let food = {x: 15, y: 10};
+  let gameOver = false;
+  let score = 0;
+  let interval = null;
+  let speed = 150;
+  let started = false;
+
+  function placeFood() {
+    let pos;
+    do {
+      pos = {x: Math.floor(Math.random() * size), y: Math.floor(Math.random() * size)};
+    } while (snake.some(s => s.x === pos.x && s.y === pos.y));
+    food = pos;
+  }
+
+  function render() {
+    const container = document.getElementById('gameContent');
+    let html = `<div style="text-align:center;position:relative;width:100%;display:flex;flex-direction:column;align-items:center;">`;
+    html += `<div class="game-score">Score: ${score}</div>`;
+    html += `<div class="game-grid" style="grid-template-columns: repeat(${size}, 18px);gap:1px;padding:2px;position:relative;">`;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const isSnake = snake.some(s => s.x === x && s.y === y);
+        const isFood = food.x === x && food.y === y;
+        let bg = 'var(--game-cell)';
+        if (isSnake) bg = 'var(--accent)';
+        if (isFood) bg = '#FF6B9D';
+        html += `<div class="game-cell" style="width:18px;height:18px;background:${bg};border-radius:2px;"></div>`;
+      }
+    }
+    html += `</div>`;
+    if (gameOver) html += `<div style="color:var(--accent);margin-top:0.5rem;">Game Over!</div>`;
+    if (!started && !gameOver) {
+      html += `<div class="game-overlay" style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);border-radius:8px;cursor:pointer;" onclick="startSnake()">
+        <div class="big-text">▶ PRESS TO START</div>
+        <div class="sub-text">use arrow keys to move</div>
+      </div>`;
+    }
+    html += `<button class="game-btn" onclick="resetSnake()">↻ Reset</button>`;
+    html += `<div class="game-title">// Snake — press to start, arrow keys to move</div></div>`;
+    container.innerHTML = html;
+  }
+
+  window.startSnake = function() {
+    if (started) return;
+    started = true;
+    render();
+    if (interval) clearInterval(interval);
+    interval = setInterval(step, speed);
+    gameIntervals.push(interval);
+  };
+
+  function step() {
+    if (gameOver || !started) return;
+    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+    if (head.x < 0 || head.x >= size || head.y < 0 || head.y >= size || snake.some(s => s.x === head.x && s.y === head.y)) {
+      gameOver = true;
+      render();
+      return;
+    }
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
+      score++;
+      placeFood();
+    } else {
+      snake.pop();
+    }
+    render();
+  }
+
+  window.resetSnake = function() {
+    snake = [{x: 10, y: 10}];
+    dir = {x: 1, y: 0};
+    gameOver = false;
+    score = 0;
+    started = false;
+    placeFood();
+    if (interval) clearInterval(interval);
+    render();
+  };
+
+  const keyHandler = (e) => {
+    if (currentGame !== 'snake' || gameOver || !started) return;
+    const keyMap = { 'ArrowUp': {x: 0, y: -1}, 'ArrowDown': {x: 0, y: 1}, 'ArrowLeft': {x: -1, y: 0}, 'ArrowRight': {x: 1, y: 0} };
+    if (keyMap[e.key]) {
+      e.preventDefault();
+      const newDir = keyMap[e.key];
+      if (newDir.x !== -dir.x || newDir.y !== -dir.y) dir = newDir;
+    }
+  };
+  document.addEventListener('keydown', keyHandler);
+
+  placeFood();
+  render();
+}
+
+// --- DINO GAME (Chrome no-internet style) ---
+function initDino() {
+  const container = document.getElementById('gameContent');
+  container.innerHTML = '';
+  
+  const wrapper = document.createElement('div');
+  wrapper.className = 'dino-canvas-wrapper';
+  wrapper.style.width = '100%';
+  wrapper.style.maxWidth = '600px';
+  wrapper.style.margin = '0 auto';
+  
+  const canvas = document.createElement('canvas');
+  canvas.width = 600;
+  canvas.height = 200;
+  canvas.style.width = '100%';
+  canvas.style.height = 'auto';
+  canvas.style.background = 'var(--game-bg)';
+  wrapper.appendChild(canvas);
+  container.appendChild(wrapper);
+  
+  const controls = document.createElement('div');
+  controls.className = 'dino-controls';
+  controls.innerHTML = `
+    <button class="game-btn" id="dinoStartBtn">▶ Start</button>
+    <button class="game-btn" id="dinoResetBtn">↻ Reset</button>
+  `;
+  container.appendChild(controls);
+  
+  const title = document.createElement('div');
+  title.className = 'game-title';
+  title.textContent = '// Dino Jump — press Space/Up to jump, avoid cacti';
+  container.appendChild(title);
+
+  const ctx = canvas.getContext('2d');
+  let gameRunning = false;
+  let gameOver = false;
+  let score = 0;
+  let highScore = 0;
+  let frameId = null;
+  let gravity = 0.6;
+  let jumpPower = -12;
+  let groundY = 170;
+  
+  const dino = {
+    x: 50,
+    y: groundY,
+    width: 20,
+    height: 30,
+    vy: 0,
+    grounded: true
+  };
+  
+  let obstacles = [];
+  let speed = 5;
+  let frameCount = 0;
+  let spawnRate = 60;
+  
+  function resetGame() {
+    gameOver = false;
+    gameRunning = false;
+    score = 0;
+    speed = 5;
+    frameCount = 0;
+    obstacles = [];
+    dino.y = groundY;
+    dino.vy = 0;
+    dino.grounded = true;
+    if (frameId) cancelAnimationFrame(frameId);
+    draw();
+    document.getElementById('dinoStartBtn').textContent = '▶ Start';
+  }
+  
+  function jump() {
+    if (dino.grounded && gameRunning && !gameOver) {
+      dino.vy = jumpPower;
+      dino.grounded = false;
+    }
+  }
+  
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Ground
+    ctx.fillStyle = 'var(--border)';
+    ctx.fillRect(0, groundY + 30, canvas.width, 2);
+    
+    // Dino
+    ctx.fillStyle = 'var(--accent)';
+    ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
+    // Eye
+    ctx.fillStyle = 'var(--bg)';
+    ctx.fillRect(dino.x + 14, dino.y + 5, 4, 4);
+    // Legs
+    ctx.fillStyle = 'var(--accent)';
+    const legOffset = Math.sin(Date.now() / 100) * 2;
+    ctx.fillRect(dino.x + 2, dino.y + dino.height, 4, 6 + legOffset);
+    ctx.fillRect(dino.x + 14, dino.y + dino.height, 4, 6 - legOffset);
+    
+    // Obstacles
+    obstacles.forEach(obs => {
+      ctx.fillStyle = '#FF6B9D';
+      ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+      // Spikes on cactus
+      ctx.fillStyle = '#FF6B9D';
+      ctx.fillRect(obs.x + 2, obs.y - 4, 6, 4);
+      ctx.fillRect(obs.x + 8, obs.y - 4, 6, 4);
+    });
+    
+    // Score
+    ctx.fillStyle = 'var(--text-dim)';
+    ctx.font = '14px JetBrains Mono';
+    ctx.textAlign = 'right';
+    ctx.fillText(`Score: ${Math.floor(score)}`, canvas.width - 20, 30);
+    if (highScore > 0) {
+      ctx.fillStyle = 'var(--text-dim)';
+      ctx.font = '12px JetBrains Mono';
+      ctx.fillText(`Best: ${Math.floor(highScore)}`, canvas.width - 20, 50);
+    }
+    
+    if (gameOver) {
+      ctx.fillStyle = 'var(--accent)';
+      ctx.font = '24px Space Grotesk';
+      ctx.textAlign = 'center';
+      ctx.fillText('💥 GAME OVER', canvas.width/2, 80);
+      ctx.font = '14px JetBrains Mono';
+      ctx.fillText('Press Reset to try again', canvas.width/2, 110);
+    } else if (!gameRunning) {
+      ctx.fillStyle = 'var(--text-dim)';
+      ctx.font = '18px Space Grotesk';
+      ctx.textAlign = 'center';
+      ctx.fillText('🦕 Press Start', canvas.width/2, 80);
+      ctx.font = '12px JetBrains Mono';
+      ctx.fillText('Space / Up to jump', canvas.width/2, 110);
+    }
+  }
+  
+  function update() {
+    if (!gameRunning || gameOver) return;
+    
+    frameCount++;
+    score += 0.1;
+    speed = 5 + Math.floor(score / 100) * 0.5;
+    
+    // Dino physics
+    dino.vy += gravity;
+    dino.y += dino.vy;
+    if (dino.y >= groundY) {
+      dino.y = groundY;
+      dino.vy = 0;
+      dino.grounded = true;
+    } else {
+      dino.grounded = false;
+    }
+    
+    // Spawn obstacles
+    if (frameCount % Math.max(40, Math.floor(70 - speed * 2)) === 0 && Math.random() < 0.7) {
+      const height = 20 + Math.random() * 25;
+      obstacles.push({
+        x: canvas.width,
+        y: groundY + 30 - height,
+        width: 15 + Math.random() * 10,
+        height: height
+      });
+    }
+    
+    // Move obstacles
+    obstacles.forEach(obs => obs.x -= speed);
+    obstacles = obstacles.filter(obs => obs.x + obs.width > 0);
+    
+    // Collision
+    obstacles.forEach(obs => {
+      if (dino.x < obs.x + obs.width &&
+          dino.x + dino.width > obs.x &&
+          dino.y < obs.y + obs.height &&
+          dino.y + dino.height > obs.y) {
+        gameOver = true;
+        gameRunning = false;
+        if (score > highScore) highScore = score;
+        document.getElementById('dinoStartBtn').textContent = '▶ Start';
+      }
+    });
+    
+    draw();
+    frameId = requestAnimationFrame(update);
+  }
+  
+  function startGame() {
+    if (gameOver) resetGame();
+    if (gameRunning) return;
+    gameRunning = true;
+    gameOver = false;
+    document.getElementById('dinoStartBtn').textContent = '⏸ Running';
+    if (frameId) cancelAnimationFrame(frameId);
+    update();
+  }
+  
+  // Controls
+  document.addEventListener('keydown', (e) => {
+    if (currentGame !== 'dino') return;
+    if (e.key === ' ' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!gameRunning && !gameOver) startGame();
+      else jump();
+    }
+  });
+  
+  canvas.addEventListener('click', () => {
+    if (currentGame === 'dino') {
+      if (!gameRunning && !gameOver) startGame();
+      else jump();
+    }
+  });
+  
+  document.getElementById('dinoStartBtn').addEventListener('click', startGame);
+  document.getElementById('dinoResetBtn').addEventListener('click', resetGame);
+  
+  resetGame();
+}
+
+// --- CONNECT 4 ---
+function initConnect4() {
+  const rows = 6, cols = 7;
+  let board = Array(rows).fill().map(() => Array(cols).fill(null));
+  let turn = '🔴';
+  let gameOver = false;
+  let winner = null;
+
+  function checkWin(row, col, player) {
+    const directions = [[1,0],[0,1],[1,1],[1,-1]];
+    for (let [dr, dc] of directions) {
+      let count = 1;
+      for (let d = -1; d <= 1; d+=2) {
+        for (let step = 1; step < 4; step++) {
+          const nr = row + dr * d * step, nc = col + dc * d * step;
+          if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || board[nr][nc] !== player) break;
+          count++;
+        }
+      }
+      if (count >= 4) return true;
+    }
+    return false;
+  }
+
+  function drop(col) {
+    if (gameOver) return;
+    for (let r = rows - 1; r >= 0; r--) {
+      if (board[r][col] === null) {
+        board[r][col] = turn;
+        if (checkWin(r, col, turn)) {
+          gameOver = true;
+          winner = turn;
+        } else if (board.every(row => row.every(cell => cell !== null))) {
+          gameOver = true;
+          winner = 'tie';
+        }
+        turn = turn === '🔴' ? '🟡' : '🔴';
+        render();
+        return;
+      }
+    }
+  }
+
+  function render() {
+    const container = document.getElementById('gameContent');
+    let html = `<div style="text-align:center;">`;
+    html += `<div style="color:var(--text-dim);font-size:0.9rem;margin-bottom:0.3rem;">${gameOver ? (winner === 'tie' ? '🤝 Tie!' : `🎉 ${winner} wins!`) : `Turn: ${turn}`}</div>`;
+    html += `<div class="game-grid" style="grid-template-columns: repeat(${cols}, 52px);gap:3px;padding:4px;background:var(--border);">`;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const val = board[r][c] || '⚪';
+        const bg = val === '⚪' ? 'var(--game-cell)' : 'var(--surface2)';
+        html += `<div class="game-cell" style="width:52px;height:52px;background:${bg};font-size:28px;border-radius:50%;">${val}</div>`;
+      }
+    }
+    html += `</div>`;
+    if (!gameOver) {
+      html += `<div style="display:flex;gap:0.3rem;justify-content:center;margin-top:0.5rem;flex-wrap:wrap;">`;
+      for (let c = 0; c < cols; c++) {
+        html += `<button class="game-btn" style="padding:0.2rem 0.6rem;font-size:0.7rem;" onclick="c4Drop(${c})">${c+1}</button>`;
+      }
+      html += `</div>`;
+    }
+    html += `<button class="game-btn" onclick="c4Reset()">↻ New Game</button>`;
+    html += `<div class="game-title">// Connect 4 — click a number to drop</div></div>`;
+    container.innerHTML = html;
+  }
+
+  window.c4Drop = drop;
+  window.c4Reset = function() {
+    board = Array(rows).fill().map(() => Array(cols).fill(null));
+    turn = '🔴';
+    gameOver = false;
+    winner = null;
+    render();
+  };
+  render();
+}
+
+// --- MINESWEEPER ---
+function initMinesweeper() {
+  const rows = 9, cols = 9, mines = 10;
+  let grid = [], revealed = [], flagged = [];
+  let gameOver = false;
+
+  function init() {
+    grid = Array(rows).fill().map(() => Array(cols).fill(0));
+    revealed = Array(rows).fill().map(() => Array(cols).fill(false));
+    flagged = Array(rows).fill().map(() => Array(cols).fill(false));
+    gameOver = false;
+    let placed = 0;
+    while (placed < mines) {
+      const r = Math.floor(Math.random() * rows);
+      const c = Math.floor(Math.random() * cols);
+      if (grid[r][c] !== -1) { grid[r][c] = -1; placed++; }
+    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (grid[r][c] === -1) continue;
+      let count = 0;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (r+dr >= 0 && r+dr < rows && c+dc >= 0 && c+dc < cols && grid[r+dr][c+dc] === -1) count++;
+      }
+      grid[r][c] = count;
+    }
+    render();
+  }
+
+  function revealCell(r, c) {
+    if (gameOver || r < 0 || r >= rows || c < 0 || c >= cols || revealed[r][c] || flagged[r][c]) return;
+    revealed[r][c] = true;
+    if (grid[r][c] === -1) { gameOver = true; render(); return; }
+    if (grid[r][c] === 0) {
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        if (r+dr >= 0 && r+dr < rows && c+dc >= 0 && c+dc < cols && !revealed[r+dr][c+dc]) {
+          revealCell(r+dr, c+dc);
+        }
+      }
+    }
+    render();
+  }
+
+  function toggleFlag(r, c) {
+    if (gameOver || revealed[r][c]) return;
+    flagged[r][c] = !flagged[r][c];
+    render();
+  }
+
+  function render() {
+    const container = document.getElementById('gameContent');
+    let html = `<div style="text-align:center;">`;
+    html += `<div class="game-grid" style="grid-template-columns: repeat(${cols}, 36px);gap:2px;padding:2px;">`;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        let content = '';
+        let bg = 'var(--game-cell)';
+        if (revealed[r][c]) {
+          bg = 'var(--surface2)';
+          if (grid[r][c] === -1) content = '💣';
+          else if (grid[r][c] > 0) content = grid[r][c];
+        } else if (flagged[r][c]) {
+          content = '🚩';
+        }
+        const color = grid[r][c] > 0 ? 'var(--accent)' : 'var(--text)';
+        html += `<div class="game-cell" style="width:36px;height:36px;background:${bg};color:${color};font-size:14px;cursor:pointer;" 
+          onclick="msReveal(${r},${c})" oncontextmenu="event.preventDefault();msFlag(${r},${c})">${content}</div>`;
+      }
+    }
+    html += `</div>`;
+    if (gameOver) html += `<div style="color:var(--accent);margin-top:0.5rem;">💥 Boom! Press reset.</div>`;
+    html += `<button class="game-btn" onclick="msReset()">↻ Reset</button>`;
+    html += `<div class="game-title">// Minesweeper — click to reveal, right-click to flag</div></div>`;
+    container.innerHTML = html;
+  }
+
+  window.msReveal = revealCell;
+  window.msFlag = toggleFlag;
+  window.msReset = function() { init(); };
+  init();
+}
+
+// --- SUDOKU ---
+function initSudoku() {
+  const size = 9;
+  let board = Array(size).fill().map(() => Array(size).fill(0));
+  let fixed = Array(size).fill().map(() => Array(size).fill(false));
+  let gameOver = false;
+
+  function isValid(board, row, col, num) {
+    for (let i = 0; i < size; i++) {
+      if (board[row][i] === num) return false;
+      if (board[i][col] === num) return false;
+    }
+    const boxRow = Math.floor(row / 3) * 3, boxCol = Math.floor(col / 3) * 3;
+    for (let r = boxRow; r < boxRow + 3; r++) for (let c = boxCol; c < boxCol + 3; c++) {
+      if (board[r][c] === num) return false;
+    }
+    return true;
+  }
+
+  function solve(board) {
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+      if (board[r][c] === 0) {
+        const nums = shuffle([1,2,3,4,5,6,7,8,9]);
+        for (let n of nums) {
+          if (isValid(board, r, c, n)) {
+            board[r][c] = n;
+            if (solve(board)) return true;
+            board[r][c] = 0;
+          }
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+  function generatePuzzle() {
+    board = Array(size).fill().map(() => Array(size).fill(0));
+    solve(board);
+    fixed = board.map(row => row.map(v => v !== 0));
+    const remove = 40 + Math.floor(Math.random() * 10);
+    let removed = 0;
+    while (removed < remove) {
+      const r = Math.floor(Math.random() * size), c = Math.floor(Math.random() * size);
+      if (board[r][c] !== 0) { board[r][c] = 0; fixed[r][c] = false; removed++; }
+    }
+    gameOver = false;
+    render();
+  }
+
+  function setCell(r, c, val) {
+    if (gameOver || fixed[r][c]) return;
+    board[r][c] = val;
+    render();
+    let win = true;
+    for (let rr = 0; rr < size; rr++) for (let cc = 0; cc < size; cc++) if (board[rr][cc] === 0) win = false;
+    if (win) { gameOver = true; render(); }
+  }
+
+  function render() {
+    const container = document.getElementById('gameContent');
+    let html = `<div style="text-align:center;">`;
+    html += `<div class="game-grid" style="grid-template-columns: repeat(${size}, 38px);gap:1px;padding:2px;background:var(--border);">`;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const val = board[r][c];
+        const isFixed = fixed[r][c];
+        const bg = isFixed ? 'var(--surface2)' : 'var(--game-cell)';
+        const color = isFixed ? 'var(--text)' : 'var(--accent)';
+        const border = (r % 3 === 0 && r > 0 ? 'border-top:2px solid var(--border);' : '') + 
+                       (c % 3 === 0 && c > 0 ? 'border-left:2px solid var(--border);' : '');
+        html += `<div class="game-cell" style="width:38px;height:38px;background:${bg};color:${color};font-size:16px;${border}${isFixed ? '' : 'cursor:pointer;'}" 
+          onclick="${isFixed ? '' : `sudokuSet(${r},${c},${val === 0 ? 1 : val % 9 + 1})`}">${val || ''}</div>`;
+      }
+    }
+    html += `</div>`;
+    if (gameOver) html += `<div style="color:var(--accent);margin-top:0.5rem;">🎉 Solved! Great job!</div>`;
+    html += `<button class="game-btn" onclick="sudokuReset()">↻ New Puzzle</button>`;
+    html += `<div class="game-title">// Sudoku — click cells to cycle numbers</div></div>`;
+    container.innerHTML = html;
+  }
+
+  window.sudokuSet = setCell;
+  window.sudokuReset = function() { generatePuzzle(); };
+  generatePuzzle();
+}
+
+// --- WORD GUESS ---
+function initWordGuess() {
+  const words = [
+    { word: 'DATA', clue: 'Information, often analyzed' },
+    { word: 'SQL', clue: 'Language for databases' },
+    { word: 'PYTHON', clue: 'Popular programming language' },
+    { word: 'TABLEAU', clue: 'Data visualization tool' },
+    { word: 'ANALYTICS', clue: 'The study of data patterns' },
+    { word: 'INSIGHT', clue: 'A valuable observation from data' },
+    { word: 'QUERY', clue: 'A request for data' }
+  ];
+  let current = words[Math.floor(Math.random() * words.length)];
+  let guess = Array(current.word.length).fill('_');
+  let attempts = 6;
+  let gameOver = false;
+
+  function render() {
+    const container = document.getElementById('gameContent');
+    let html = `<div style="text-align:center;max-width:400px;margin:0 auto;">`;
+    html += `<div style="color:var(--text-dim);font-size:0.85rem;margin-bottom:0.5rem;">Clue: ${current.clue}</div>`;
+    html += `<div style="display:flex;gap:6px;justify-content:center;margin:0.5rem 0;">`;
+    for (let i = 0; i < current.word.length; i++) {
+      html += `<div class="game-cell" style="width:40px;height:50px;font-size:24px;background:var(--surface2);color:var(--accent);font-weight:700;">${guess[i]}</div>`;
+    }
+    html += `</div>`;
+    html += `<div style="color:var(--text-dim);font-size:0.8rem;">Attempts left: ${attempts}</div>`;
+    if (gameOver) {
+      html += `<div style="color:var(--accent);margin-top:0.5rem;">${guess.join('') === current.word ? '🎉 Correct!' : `❌ The word was: ${current.word}`}</div>`;
+    } else {
+      html += `<div style="display:flex;gap:0.3rem;justify-content:center;margin-top:0.5rem;flex-wrap:wrap;">`;
+      for (let i = 0; i < 26; i++) {
+        const letter = String.fromCharCode(65 + i);
+        const used = guess.includes(letter) || attempts <= 0;
+        html += `<button class="game-btn" style="padding:0.2rem 0.5rem;font-size:0.7rem;${used ? 'opacity:0.3;pointer-events:none;' : ''}" onclick="wordGuess('${letter}')">${letter}</button>`;
+      }
+      html += `</div>`;
+    }
+    html += `<button class="game-btn" onclick="wordReset()" style="margin-top:0.5rem;">↻ New Word</button>`;
+    html += `<div class="game-title">// Word Game — guess the data-related word</div></div>`;
+    container.innerHTML = html;
+  }
+
+  window.wordGuess = function(letter) {
+    if (gameOver || attempts <= 0) return;
+    if (guess.includes(letter)) return;
+    let found = false;
+    for (let i = 0; i < current.word.length; i++) {
+      if (current.word[i] === letter) { guess[i] = letter; found = true; }
+    }
+    if (!found) attempts--;
+    if (guess.join('') === current.word || attempts <= 0) gameOver = true;
+    render();
+  };
+
+  window.wordReset = function() {
+    current = words[Math.floor(Math.random() * words.length)];
+    guess = Array(current.word.length).fill('_');
+    attempts = 6;
+    gameOver = false;
+    render();
+  };
+  render();
+}
+
+// --- TIC-TAC-TOE ---
+function initTicTac() {
+  let board = Array(9).fill('');
+  let turn = 'X';
+  let gameOver = false;
+
+  function checkWin() {
+    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (let w of wins) {
+      if (board[w[0]] && board[w[0]] === board[w[1]] && board[w[1]] === board[w[2]]) return board[w[0]];
+    }
+    if (board.every(c => c !== '')) return 'tie';
+    return null;
+  }
+
+  function render() {
+    const container = document.getElementById('gameContent');
+    let html = `<div style="text-align:center;">`;
+    html += `<div style="color:var(--text-dim);font-size:0.9rem;margin-bottom:0.5rem;">Turn: ${turn}</div>`;
+    html += `<div class="game-grid" style="grid-template-columns: repeat(3, 80px);gap:4px;padding:4px;">`;
+    for (let i = 0; i < 9; i++) {
+      const bg = board[i] ? 'var(--surface2)' : 'var(--game-cell)';
+      const color = board[i] === 'X' ? 'var(--accent)' : '#FF6B9D';
+      html += `<div class="game-cell" style="width:80px;height:80px;background:${bg};color:${color};font-size:32px;cursor:pointer;" onclick="tttMove(${i})">${board[i]}</div>`;
+    }
+    html += `</div>`;
+    const winner = checkWin();
+    if (winner) {
+      html += `<div style="color:var(--accent);margin-top:0.5rem;">${winner === 'tie' ? '🤝 Tie!' : `🎉 ${winner} wins!`}</div>`;
+    }
+    html += `<button class="game-btn" onclick="tttReset()">↻ New Game</button>`;
+    html += `<div class="game-title">// Tic-Tac-Toe — click to place your mark</div></div>`;
+    container.innerHTML = html;
+  }
+
+  window.tttMove = function(i) {
+    if (gameOver || board[i] || checkWin()) return;
+    board[i] = turn;
+    const winner = checkWin();
+    if (winner) { gameOver = true; render(); return; }
+    turn = turn === 'X' ? 'O' : 'X';
+    render();
+  };
+
+  window.tttReset = function() {
+    board = Array(9).fill('');
+    turn = 'X';
+    gameOver = false;
+    render();
+  };
+  render();
+}
+
+// --- MEMORY ---
+function initMemory() {
+  const emojis = ['🐍', '💣', '🧩', '📝', '❌', '🧠', '🎮', '🔮'];
+  let cards = [...emojis, ...emojis];
+  let shuffled = [];
+  let flipped = [];
+  let matched = [];
+  let lock = false;
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function reset() {
+    shuffled = shuffle([...cards]);
+    flipped = [];
+    matched = [];
+    lock = false;
+    render();
+  }
+
+  function render() {
+    const container = document.getElementById('gameContent');
+    let html = `<div style="text-align:center;">`;
+    html += `<div style="color:var(--text-dim);font-size:0.8rem;margin-bottom:0.5rem;">Match ${matched.length/2} of ${emojis.length} pairs</div>`;
+    html += `<div class="game-grid" style="grid-template-columns: repeat(4, 72px);gap:6px;padding:4px;">`;
+    for (let i = 0; i < shuffled.length; i++) {
+      const isFlipped = flipped.includes(i) || matched.includes(i);
+      const content = isFlipped ? shuffled[i] : '❓';
+      const bg = matched.includes(i) ? 'var(--accent-soft)' : isFlipped ? 'var(--surface2)' : 'var(--game-cell)';
+      html += `<div class="game-cell" style="width:72px;height:72px;background:${bg};font-size:28px;cursor:pointer;border:${matched.includes(i) ? '2px solid var(--accent)' : 'none'};" onclick="memoryFlip(${i})">${content}</div>`;
+    }
+    html += `</div>`;
+    if (matched.length === cards.length) {
+      html += `<div style="color:var(--accent);margin-top:0.5rem;">🎉 You matched all pairs!</div>`;
+    }
+    html += `<button class="game-btn" onclick="memoryReset()">↻ New Game</button>`;
+    html += `<div class="game-title">// Memory — find matching pairs</div></div>`;
+    container.innerHTML = html;
+  }
+
+  window.memoryFlip = function(i) {
+    if (lock || matched.includes(i) || flipped.includes(i)) return;
+    flipped.push(i);
+    if (flipped.length === 2) {
+      lock = true;
+      const [a, b] = flipped;
+      if (shuffled[a] === shuffled[b]) {
+        matched.push(a, b);
+        flipped = [];
+        lock = false;
+        render();
+        if (matched.length === cards.length) render();
+      } else {
+        setTimeout(() => {
+          flipped = [];
+          lock = false;
+          render();
+        }, 600);
+      }
+    }
+    render();
+  };
+
+  window.memoryReset = reset;
+  reset();
+}
+
+// --- Game switching ---
+const gameTabs = document.querySelectorAll('.game-tab');
+const gameMap = {
+  'snake': initSnake,
+  'dino': initDino,
+  'connect4': initConnect4,
+  'minesweeper': initMinesweeper,
+  'sudoku': initSudoku,
+  'wordguess': initWordGuess,
+  'tictac': initTicTac,
+  'memory': initMemory
+};
+
+function switchGame(gameKey) {
+  currentGame = gameKey;
+  gameTabs.forEach(tab => tab.classList.toggle('active', tab.dataset.game === gameKey));
+  const container = document.getElementById('gameContent');
+  container.innerHTML = '';
+  gameMap[gameKey]();
+}
+
+gameTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    switchGame(tab.dataset.game);
+  });
+});
+
+setTimeout(() => switchGame('snake'), 300);
+
+// ===== CONFETTI =====
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+const confettiPieces = [];
+const colors = ['#FF6B9D', '#FFB6D9', '#A8D8EA', '#7EC8E3', '#B8A9E8', '#F9D6A4', '#FF8EC4', '#9B8ADB'];
+class Confetti {
+  constructor() { this.reset(); this.y = H + 20; }
+  reset() {
+    this.x = Math.random() * W; this.y = H + Math.random() * 60;
+    this.w = 6 + Math.random() * 8; this.h = 4 + Math.random() * 6;
+    this.color = colors[Math.floor(Math.random() * colors.length)];
+    this.vy = -(2 + Math.random() * 5); this.vx = (Math.random() - 0.5) * 4;
+    this.rotation = Math.random() * 360; this.rotSpeed = (Math.random() - 0.5) * 8;
+    this.life = 1; this.decay = 0.004 + Math.random() * 0.006;
+  }
+  update() {
+    this.y += this.vy; this.vy += 0.04;
+    this.x += this.vx; this.vx *= 0.99;
+    this.rotation += this.rotSpeed;
+    this.life -= this.decay;
+    if (this.life <= 0 || this.y < -50) { this.reset(); this.y = H + 20; }
+  }
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate((this.rotation * Math.PI) / 180);
+    ctx.globalAlpha = this.life * 0.9;
+    ctx.fillStyle = this.color;
+    ctx.shadowColor = this.color;
+    ctx.shadowBlur = 10;
+    ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+    ctx.restore();
+  }
+}
+for (let i = 0; i < 80; i++) { const p = new Confetti(); p.y = H + Math.random() * 120; p.vy = -(1 + Math.random() * 4); confettiPieces.push(p); }
+let isConfettiActive = false;
+function animateConfetti() {
+  if (!isConfettiActive) { ctx.clearRect(0, 0, W, H); requestAnimationFrame(animateConfetti); return; }
+  ctx.clearRect(0, 0, W, H);
+  confettiPieces.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+const cuteBtn = document.getElementById('cuteButton');
+const canvasEl = document.getElementById('confetti-canvas');
+cuteBtn.addEventListener('click', () => {
+  canvasEl.classList.add('active');
+  isConfettiActive = true;
+  confettiPieces.forEach((p, i) => {
+    p.x = W/2 + (Math.random() - 0.5) * 400;
+    p.y = H - 20 + Math.random() * 40;
+    p.vy = -(3 + Math.random() * 8);
+    p.vx = (Math.random() - 0.5) * 10;
+    p.life = 0.7 + Math.random() * 0.3;
+    p.w = 6 + Math.random() * 10; p.h = 4 + Math.random() * 8;
+    p.color = colors[Math.floor(Math.random() * colors.length)];
+  });
+  clearTimeout(window.confettiTimeout);
+  window.confettiTimeout = setTimeout(() => {
+    canvasEl.classList.remove('active');
+    setTimeout(() => { isConfettiActive = false; }, 400);
+  }, 6000);
+});
+setTimeout(() => { cuteBtn.click(); }, 4000);
+
+// ===== CUSTOM CURSOR =====
+const cursor = document.getElementById('customCursor');
+const trailContainer = document.getElementById('cursorTrailContainer');
+
+document.addEventListener('mousemove', (e) => {
+  const x = e.clientX;
+  const y = e.clientY;
+  cursor.style.left = x + 'px';
+  cursor.style.top = y + 'px';
+  
+  // Create Sparkles
+  const sparkleColors = ['#FF6B9D', '#FFB6D9', '#A8D8EA', '#7EC8E3', '#B8A9E8', '#F9D6A4', '#FF8EC4', '#9B8ADB'];
+  const sparkle = document.createElement('div');
+  sparkle.className = 'sparkle';
+  const size = 3 + Math.random() * 4;
+  sparkle.style.width = size + 'px';
+  sparkle.style.height = size + 'px';
+  sparkle.style.left = (x + (Math.random() - 0.5) * 20) + 'px';
+  sparkle.style.top = (y + (Math.random() - 0.5) * 20) + 'px';
+  sparkle.style.background = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
+  sparkle.style.boxShadow = `0 0 ${size}px ${sparkle.style.background}`;
+  trailContainer.appendChild(sparkle);
+  
+  setTimeout(() => {
+    sparkle.remove();
+  }, 600);
+});
+
+// Set interval to keep cleaning up trail
+setInterval(() => {
+  if(trailContainer.children.length > 50) {
+    trailContainer.removeChild(trailContainer.children[0]);
+  }
+}, 100);
+
+</script>
+</body>
+</html>
